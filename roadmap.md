@@ -1,0 +1,35 @@
+# Pagos a Balans Board
+- [x] Preparar recepción bidireccional en Game Fix con consentimiento independiente, identidades estables y conflictos explícitos; contrato versión 2 actualizado. Catorce pruebas unitarias y prueba transaccional sin datos permanentes correctas; Clientes y estado de conexión comprobados con sesión real.
+- [x] Preparar consulta privada de clientes hacia Tech Repair, código de un solo uso, revocación independiente y campos contacto/dirección/notas. Clave dedicada guardada, 28 pruebas correctas; rechazos 401/403 comprobados. Vínculo de pagos activo conservado.
+- [ ] Completar canje, importación idempotente y permisos de empleados en Tech Repair (bloqueado: cambios en otro proyecto; contrato en docs/tech-repair-client-connection.md).
+- [ ] Verificar intercambio bidireccional con sesiones reales en ambas apps (bloqueado: Tech Repair debe implementar contrato versión 2 y el propietario debe vincular y habilitar recepción; Game Fix confirma clientes sin conectar. No se han copiado clientes reales).
+- [x] Resaltar registros al pasar el mouse en listas de reparaciones, clientes, actividad, pagos y configuración; consulta real confirma cambio de color en Dashboard, Historial, Clientes, Actividad, Configuración y tarjetas móviles sin apertura automática de detalles.
+- [x] Autocompletar el monto desde costos conservando abonos manuales y confirmación explícita; 16 pruebas correctas y nuevo registro verificado con sesión real en computadora/teléfono sin guardar pagos de prueba. La edición utiliza el mismo cálculo sin alterar pagos guardados.
+- [x] Corregir rechazo de sesión al vincular: firmas verificadas, renovación y reintento limitado; 32 pruebas correctas y consulta/actualización con sesión real devuelven 200 en computadora y teléfono, sin crear ingresos ni canjear códigos.
+- [x] Añadir historial administrativo de cambios y operaciones desde su activación: creación/edición con sesión real visibles en escritorio/móvil, seis pruebas correctas, política solo-admin y permisos de escritura revocados comprobados. Operaciones del servidor sin sesión se identifican como no atribuidas.
+- [x] Permitir editar clientes guardados y del historial sin alterar reparaciones ni pagos anteriores; ocho pruebas correctas, edición y lectura tras recarga verificadas con sesión real, formulario móvil comprobado.
+- [x] Añadir Clientes debajo de Historial, listar clientes anteriores y guardar nuevos clientes; siete pruebas correctas y guardado/lectura tras recarga con sesión real en computadora/móvil. Cliente temporal eliminado.
+- [x] Buscar clientes anteriores por nombre, teléfono o correo al crear un registro; cuatro pruebas correctas y selección con sesión real en computadora/móvil sin guardar registros de prueba.
+- [x] Incluir nombre, dirección, teléfono y web del negocio de referencia en el comprobante compartido; verificar imagen descargada, impresión y móvil con comprobante aislado y nueve pruebas correctas.
+- [ ] Verificar los datos del negocio desde un registro con sesión real (bloqueado: sesión disponible vuelve a la pantalla de acceso).
+- [x] Revisar Compartir en Dashboard, Historial, Buscar, móvil, estado y recepción nueva; seis entradas con sesión real y nueve pruebas correctas, sin alterar datos. Revisión en docs/share-flow-review.md.
+- [x] Corregir Compartir: envío nativo o selección de canales, sin descarga automática; ocho pruebas y flujo con sesión real verificados, sin enviar mensajes externos.
+- [x] Añadir SMS al teléfono del registro y factura PNG descargable/compartible; 15 pruebas correctas y comprobante aislado verificado en computadora/móvil, sin enviar mensajes.
+- [x] Verificar compartir desde un registro con sesión real: opciones visibles y solicitudes de compartir texto/imagen comprobadas sin descargas automáticas.
+- [x] Abrir detalles únicamente con clic o toque en Dashboard, Historial y Buscar; sin apertura automática al pasar el mouse.
+- [x] Añadir eliminación por registro y proteger también eliminación múltiple con contraseña validada en servidor y permisos existentes.
+- [x] Verificar detalles en computadora/móvil y rechazo real de contraseña incorrecta; 13 pruebas correctas. No ejecutar eliminación válida de registros reales durante pruebas.
+- [x] Guardar y enviar teléfono congelado en próximos pagos; 21 pruebas correctas y lectura autenticada confirma pago recibido sin cambios.
+- [ ] Actualizar receptor y detalles en Balans Board para admitir client_phone (bloqueado: otro proyecto, solo lectura aquí; instrucciones en docs/balans-board-phone-update.md).
+- [x] Revisar registro/edición, estado, historial/reintentos, prueba, envío y receptor; preservar pagos anteriores sin rellenarlos.
+- [x] Añadir pago de prueba de 150 con confirmación explícita, recibo visible y reintento sin duplicados; verificar 19 pruebas y el bloqueo sin vínculo con sesión real.
+- [x] Añadir finalización segura de vinculación en Configuración y conectar con el contrato existente de Balans Board.
+- [x] Configurar direcciones reales y guardar clave compartida en Game Fix Pro.
+- [x] Finalizar vínculo con código de un solo uso y verificar conexión en USD.
+- [x] Registrar pagos reales separados de presupuestos, con fecha, método e identificador por abono.
+- [x] Guardar pagos inmutables y pendientes; permitir reintentos autenticados con el mismo identificador.
+- [x] Preparar envío privado condicionado a vínculo explícito y confirmación del receptor.
+- [x] Entregar prompt preciso para recepción y vinculación en Balans Board.
+- [x] Probar nueve reglas de pagos y verificar acceso público sin errores en computadora y teléfono.
+- [ ] Verificar recepción de un nuevo pago con teléfono y reintento en Balans Board (bloqueado: receptor remoto debe admitir el campo y falta autorización para crear otro ingreso).
+- [x] Verificar con sesión real la consulta de estado y formulario de vinculación en esta app, sin errores de página.

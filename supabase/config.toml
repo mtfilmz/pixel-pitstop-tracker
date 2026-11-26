@@ -1,0 +1,4 @@
+project_id = "cdwqxgyplihspzeogbxd"
+
+[functions.public-repair-status]
+verify_jwt = false
