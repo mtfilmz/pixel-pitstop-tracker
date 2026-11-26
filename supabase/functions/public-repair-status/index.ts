@@ -22,13 +22,15 @@ Deno.serve(async (req) => {
     const db = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "", {
       auth: { persistSession: false },
     });
-    const columnas = "id, cliente, marca, consola, estado, fecha, problemas, historial, imagenes, costo_diagnostico, costo_reparacion, costo_componente";
+    const columnas = "id, user_id, cliente, marca, consola, estado, fecha, problemas, historial, imagenes, costo_diagnostico, costo_reparacion, costo_componente";
     const consulta = db.from("repairs").select(columnas);
-    const { data, error } = await (code ? consulta.eq("tracking_code", code) : consulta.eq("id", viejo)).maybeSingle();
+    const { data, error } = await (code
+      ? consulta.eq("tracking_code", code).maybeSingle()
+      : consulta.eq("id", viejo).order("created_at", { ascending: false }).limit(1).maybeSingle());
     if (error || !data) return json({ error: "Reparación no encontrada" }, 404);
 
-    // Datos del negocio que se configuran en la app (Ajustes › Datos del negocio).
-    const { data: ajustes } = await db.from("app_settings").select("config").eq("singleton_key", true).maybeSingle();
+    // Datos del negocio del dueño de esta orden (Ajustes › Datos del negocio).
+    const { data: ajustes } = await db.from("app_settings").select("config").eq("user_id", data.user_id).maybeSingle();
     const n = ((ajustes?.config as any)?.negocio ?? {}) as Record<string, string>;
     const negocio = {
       nombre: n.nombre || "Super Mobile Tech Repair",

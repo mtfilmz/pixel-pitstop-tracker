@@ -433,6 +433,7 @@ interface ConfigPanelProps {
 }
 
 const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigPanelProps) => {
+  const { user } = useAuth();
   const [config, setConfig] = useState<AppConfig>(getConfig);
   const [section, setSection] = useState<"general" | "conexiones">("general");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -442,20 +443,20 @@ const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigP
     const updated = { ...config, ...partial };
     setConfig(updated);
     saveConfig(updated);
-    saveRemoteConfig(updated).catch((e) =>
+    saveRemoteConfig(updated, user?.id).catch((e) =>
       toast({
         title: "No se guardó en la nube",
-        description: e instanceof Error ? e.message : "Solo un administrador puede cambiar la configuración",
+        description: e instanceof Error ? e.message : "No se pudieron guardar los cambios en la nube.",
         variant: "destructive",
       }),
     );
   };
 
   useEffect(() => {
-    fetchRemoteConfig().then((c) => {
-      if (c) setConfig(c);
+    fetchRemoteConfig(user?.id).then((c) => {
+      setConfig(c);
     });
-  }, []);
+  }, [user?.id]);
 
   const handleMarcasChange = (marcas: string[]) => {
     // Clean up modelosPorMarca: remove models for deleted brands, add empty for new
@@ -475,7 +476,7 @@ const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigP
     if (confirm("¿Restablecer toda la configuración a los valores por defecto?")) {
       const def = resetConfig();
       setConfig(def);
-      saveRemoteConfig(def).catch(() => {});
+      saveRemoteConfig(def, user?.id).catch(() => {});
     }
   };
 
@@ -546,7 +547,7 @@ const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigP
 
             <NegocioSection
               negocio={config.negocio}
-              editable={isAdmin}
+              editable={true}
               onSave={(negocio) => {
                 update({ negocio });
                 toast({ title: "Datos del negocio guardados" });

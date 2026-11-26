@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
@@ -13,6 +14,15 @@ const queryClient = new QueryClient();
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const { user, loading } = useAuth();
+  const prevUserId = useRef<string | null>(null);
+
+  useEffect(() => {
+    const currentId = user?.id ?? null;
+    if (prevUserId.current !== currentId) {
+      queryClient.clear();
+      prevUserId.current = currentId;
+    }
+  }, [user?.id]);
 
   if (loading) {
     return (

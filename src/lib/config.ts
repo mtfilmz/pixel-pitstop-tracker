@@ -1,4 +1,19 @@
-const CONFIG_KEY = "gamefixpro_config";
+const LEGACY_CONFIG_KEY = "gamefixpro_config";
+let activeConfigUserId: string | null = null;
+
+function configKeyFor(userId: string | null = activeConfigUserId): string | null {
+  return userId ? `${LEGACY_CONFIG_KEY}_${userId}` : null;
+}
+
+/** Asocia la caché local de configuración al usuario actual para aislar datos entre cuentas. */
+export function setConfigUser(userId: string | null) {
+  activeConfigUserId = userId;
+  try {
+    localStorage.removeItem(LEGACY_CONFIG_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 /** Datos del negocio que salen en las facturas, los mensajes y la página del cliente. */
 export interface Negocio {
@@ -67,7 +82,9 @@ export function getNegocio(): Negocio {
 }
 
 export function getConfig(): AppConfig {
-  const data = localStorage.getItem(CONFIG_KEY);
+  const key = configKeyFor();
+  if (!key) return completar(null);
+  const data = localStorage.getItem(key);
   if (!data) return completar(null);
   try {
     return completar(JSON.parse(data));
@@ -77,30 +94,53 @@ export function getConfig(): AppConfig {
 }
 
 export function saveConfig(config: AppConfig) {
-  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+  const key = configKeyFor();
+  if (!key) return;
+  localStorage.setItem(key, JSON.stringify(config));
 }
 
 export function resetConfig(): AppConfig {
-  localStorage.removeItem(CONFIG_KEY);
+  const key = configKeyFor();
+  if (key) localStorage.removeItem(key);
   return completar(null);
 }
 
-// Cloud sync: settings live in the shared app_settings row so they persist across devices/sessions.
+// Cloud sync: each registered user owns their own app_settings row.
 import { supabase } from "@/integrations/supabase/client";
 
-export async function fetchRemoteConfig(): Promise<AppConfig | null> {
-  const { data, error } = await supabase.from("app_settings").select("config").eq("singleton_key", true).maybeSingle();
-  if (error || !data?.config) return null;
+async function resolveUserId(userId?: string): Promise<string | null> {
+  if (userId) {
+    setConfigUser(userId);
+    return userId;
+  }
+  if (activeConfigUserId) return activeConfigUserId;
+  const { data } = await supabase.auth.getUser();
+  const uid = data.user?.id ?? null;
+  setConfigUser(uid);
+  return uid;
+}
+
+export async function fetchRemoteConfig(userId?: string): Promise<AppConfig> {
+  const uid = await resolveUserId(userId);
+  if (!uid) return completar(null);
+  const key = configKeyFor(uid)!;
+  const { data, error } = await supabase.from("app_settings").select("config").eq("user_id", uid).maybeSingle();
+  if (error || !data?.config) {
+    const defaults = completar(null);
+    try { localStorage.setItem(key, JSON.stringify(defaults)); } catch { /* ignore */ }
+    return defaults;
+  }
   const merged = completar(data.config as Partial<AppConfig>);
-  try { localStorage.setItem(CONFIG_KEY, JSON.stringify(merged)); } catch { /* ignore */ }
+  try { localStorage.setItem(key, JSON.stringify(merged)); } catch { /* ignore */ }
   return merged;
 }
 
-export async function saveRemoteConfig(config: AppConfig): Promise<void> {
-  const { data: existing } = await supabase.from("app_settings").select("id").eq("singleton_key", true).maybeSingle();
+export async function saveRemoteConfig(config: AppConfig, userId?: string): Promise<void> {
+  const uid = await resolveUserId(userId);
+  if (!uid) throw new Error("Debes iniciar sesión para guardar la configuración.");
   const payload = JSON.parse(JSON.stringify(config));
-  const { error } = existing
-    ? await supabase.from("app_settings").update({ config: payload }).eq("id", existing.id)
-    : await supabase.from("app_settings").insert({ config: payload, singleton_key: true });
+  const { error } = await supabase
+    .from("app_settings")
+    .upsert({ user_id: uid, config: payload, updated_by: uid, singleton_key: true }, { onConflict: "user_id" });
   if (error) throw new Error(error.message);
 }

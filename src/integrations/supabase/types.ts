@@ -58,6 +58,7 @@ export type Database = {
           singleton_key: boolean
           updated_at: string
           updated_by: string | null
+          user_id: string
         }
         Insert: {
           config?: Json
@@ -66,6 +67,7 @@ export type Database = {
           singleton_key?: boolean
           updated_at?: string
           updated_by?: string | null
+          user_id?: string
         }
         Update: {
           config?: Json
@@ -74,6 +76,7 @@ export type Database = {
           singleton_key?: boolean
           updated_at?: string
           updated_by?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -358,8 +361,9 @@ export type Database = {
           numero_serie: string
           problemas: string[]
           telefono: string
+          tracking_code: string
           updated_at: string
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           accesorios?: string
@@ -381,8 +385,9 @@ export type Database = {
           numero_serie?: string
           problemas?: string[]
           telefono?: string
+          tracking_code?: string
           updated_at?: string
-          user_id?: string | null
+          user_id?: string
         }
         Update: {
           accesorios?: string
@@ -404,8 +409,9 @@ export type Database = {
           numero_serie?: string
           problemas?: string[]
           telefono?: string
+          tracking_code?: string
           updated_at?: string
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -568,6 +574,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      next_repair_id: { Args: never; Returns: string }
       prepare_tech_client_link: {
         Args: { p_hash: string; p_user: string }
         Returns: undefined

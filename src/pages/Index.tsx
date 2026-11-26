@@ -3,6 +3,7 @@ import { Repair, EstadoReparacion } from "@/types/repair";
 import { fetchRemoteConfig } from "@/lib/config";
 import { notifyNewRepair } from "@/lib/notifications";
 import { useRepairs } from "@/hooks/use-repairs";
+import { useAuth } from "@/hooks/use-auth";
 
 import Header from "@/components/Header";
 import Sidebar from "@/components/Sidebar";
@@ -22,6 +23,7 @@ import ClientsPage from "@/components/ClientsPage";
 import ActivityHistoryPage from "@/components/ActivityHistoryPage";
 
 const Index = () => {
+  const { user } = useAuth();
   const { repairs, loading, saveRepair, nextRepairId, deleteRepairs, refreshRepairs, setBusy } = useRepairs();
   const [activeView, setActiveView] = useState("dashboard");
   const [formOpen, setFormOpen] = useState(false);
@@ -40,8 +42,10 @@ const Index = () => {
   };
 
   useEffect(() => {
-    fetchRemoteConfig();
-  }, []);
+    if (user?.id) {
+      fetchRemoteConfig(user.id);
+    }
+  }, [user?.id]);
 
   // Pause auto-refresh while any modal is open
   const anyModalOpen = formOpen || !!qrRepair || !!statusRepair || !!detailRepair || deleteIds.length > 0;

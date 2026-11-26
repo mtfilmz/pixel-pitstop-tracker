@@ -120,10 +120,16 @@ export function useRepairs() {
   repairsRef.current = repairs;
 
   const fetchRepairs = async () => {
-    if (!user) { setRepairs([]); setLoading(false); return; }
+    if (!user) {
+      firmas.clear();
+      setRepairs([]);
+      setLoading(false);
+      return;
+    }
     const { data, error } = await supabase
       .from("repairs")
       .select("*")
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false });
 
     if (!error && data) {
@@ -133,19 +139,27 @@ export function useRepairs() {
   };
 
   useEffect(() => {
+    firmas.clear();
+    setRepairs([]);
+    setLoading(true);
     fetchRepairs();
+  }, [user?.id]);
+
+  useEffect(() => {
+    if (!user?.id) return;
     const interval = setInterval(() => {
       if (!busy) fetchRepairs();
     }, 30000);
     return () => clearInterval(interval);
-  }, [user, busy]);
+  }, [user?.id, busy]);
 
   useEffect(() => {
+    if (!user?.id) return;
     const channel = supabase
-      .channel("repairs-realtime")
+      .channel(`repairs-realtime-${user.id}`)
       .on(
         "postgres_changes",
-        { event: "*", schema: "public", table: "repairs" },
+        { event: "*", schema: "public", table: "repairs", filter: `user_id=eq.${user.id}` },
         (payload) => {
           if (busy) return;
           if (payload.eventType === "DELETE") {
@@ -153,6 +167,7 @@ export function useRepairs() {
             setRepairs((prev) => prev.filter((r) => r.id !== deletedId));
             return;
           }
+          if ((payload.new as any)?.user_id !== user.id) return;
           const fila = dbToRepair(payload.new);
           void firmarFotos([fila]).then(([conFotos]) => {
             setRepairs((prev) => {
@@ -167,7 +182,7 @@ export function useRepairs() {
     return () => {
       supabase.removeChannel(channel);
     };
-  }, [busy]);
+  }, [user?.id, busy]);
 
   /** Número de una orden nueva: lo da la nube, así dos equipos nunca repiten el mismo. */
   const nextRepairId = async (): Promise<string> => {
@@ -192,7 +207,7 @@ export function useRepairs() {
     const resultado = { ...repair, trackingCode: repair.trackingCode ?? previo.trackingCode };
     const diff = cambios(previo, repair);
     if (Object.keys(diff).length === 0) return resultado;
-    const { data, error } = await (supabase.from("repairs") as any).update(diff).eq("id", repair.id).select("id");
+    const { data, error } = await (supabase.from("repairs") as any).update(diff).eq("id", repair.id).eq("user_id", user.id).select("id");
     if (error) throw new Error(error.message);
     if (!data || data.length === 0) throw new Error("No se guardó: la orden ya no existe o no tienes permiso.");
     return resultado;

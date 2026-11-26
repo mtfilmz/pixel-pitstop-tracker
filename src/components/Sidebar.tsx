@@ -1,10 +1,11 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { EstadoReparacion } from "@/types/repair";
 import { Camera, Home, ClipboardList, Users, History, Settings, Plus } from "lucide-react";
 import { useRole } from "@/hooks/use-role";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 
-const LOGO_KEY = "gfp-logo";
+const LOGO_KEY_PREFIX = "gfp-logo";
 
 interface SidebarProps {
   activeView: string;
@@ -14,16 +15,22 @@ interface SidebarProps {
 
 const Sidebar = ({ activeView, onViewChange, onNewRecord }: SidebarProps) => {
   const { isAdmin } = useRole();
-  const [logo, setLogo] = useState<string | null>(() => localStorage.getItem(LOGO_KEY));
+  const { user } = useAuth();
+  const logoKey = user ? `${LOGO_KEY_PREFIX}-${user.id}` : null;
+  const [logo, setLogo] = useState<string | null>(() => (logoKey ? localStorage.getItem(logoKey) : null));
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setLogo(logoKey ? localStorage.getItem(logoKey) : null);
+  }, [logoKey]);
 
   const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || !file.type.startsWith("image/")) return;
+    if (!file || !file.type.startsWith("image/") || !logoKey) return;
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
-      localStorage.setItem(LOGO_KEY, dataUrl);
+      localStorage.setItem(logoKey, dataUrl);
       setLogo(dataUrl);
     };
     reader.readAsDataURL(file);
