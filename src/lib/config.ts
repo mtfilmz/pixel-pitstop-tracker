@@ -26,12 +26,12 @@ export interface Negocio {
 }
 
 export const negocioPorDefecto: Negocio = {
-  nombre: "Super Mobile Tech Repair",
-  direccion: "PR-185 Km 5.0, Campo Rico, Canóvanas",
-  telefono: "787-500-1324",
-  web: "reparaciondecelularespr.com",
+  nombre: "",
+  direccion: "",
+  telefono: "",
+  web: "",
   correo: "",
-  notaFactura: "Presupuesto de servicio; no acredita pago ni sustituye una factura fiscal.",
+  notaFactura: "",
 };
 
 export interface AppConfig {

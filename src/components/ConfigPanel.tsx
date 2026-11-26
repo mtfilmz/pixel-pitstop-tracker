@@ -364,13 +364,13 @@ const ModelosEditor = ({ marcas, modelosPorMarca, onChange }: ModelosEditorProps
 const NegocioSection = ({ negocio, editable, onSave }: { negocio: Negocio; editable: boolean; onSave: (n: Negocio) => void }) => {
   const [form, setForm] = useState<Negocio>(negocio);
   useEffect(() => setForm(negocio), [negocio]);
-  const campos: [keyof Negocio, string, string][] = [
-    ["nombre", "Nombre del negocio", "Super Mobile Tech Repair"],
-    ["direccion", "Dirección", "Calle, pueblo"],
-    ["telefono", "Teléfono", "787-000-0000"],
-    ["web", "Página web", "minegocio.com"],
-    ["correo", "Correo", "correo@minegocio.com"],
-    ["notaFactura", "Nota al final de la factura", "Ej.: Garantía de 30 días en la reparación"],
+  const campos: [keyof Negocio, string][] = [
+    ["nombre", "Nombre del negocio"],
+    ["direccion", "Dirección"],
+    ["telefono", "Teléfono"],
+    ["web", "Página web"],
+    ["correo", "Correo"],
+    ["notaFactura", "Nota al final de la factura"],
   ];
   const cambiado = JSON.stringify(form) !== JSON.stringify(negocio);
   return (
@@ -384,14 +384,13 @@ const NegocioSection = ({ negocio, editable, onSave }: { negocio: Negocio; edita
           Así sale tu negocio en las facturas, en los mensajes y en la página que ve el cliente.
           {editable ? "" : " Solo un administrador puede cambiarlos."}
         </p>
-        {campos.map(([key, label, ph]) => (
+        {campos.map(([key, label]) => (
           <label key={key} className="block space-y-1">
             <span className="text-xs font-semibold text-foreground">{label}</span>
             {key === "notaFactura" ? (
               <textarea
                 value={form[key]}
                 disabled={!editable}
-                placeholder={ph}
                 rows={2}
                 maxLength={300}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })}
@@ -401,7 +400,6 @@ const NegocioSection = ({ negocio, editable, onSave }: { negocio: Negocio; edita
               <input
                 value={form[key]}
                 disabled={!editable}
-                placeholder={ph}
                 maxLength={120}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                 className={inputClass}
@@ -412,8 +410,17 @@ const NegocioSection = ({ negocio, editable, onSave }: { negocio: Negocio; edita
         {editable && (
           <Button
             size="sm"
-            disabled={!cambiado || !form.nombre.trim()}
-            onClick={() => onSave({ ...form, nombre: form.nombre.trim() })}
+            disabled={!cambiado}
+            onClick={() =>
+              onSave({
+                nombre: form.nombre.trim(),
+                direccion: form.direccion.trim(),
+                telefono: form.telefono.trim(),
+                web: form.web.trim(),
+                correo: form.correo.trim(),
+                notaFactura: form.notaFactura.trim(),
+              })
+            }
             className="gap-1.5"
           >
             <Check className="w-3.5 h-3.5" />

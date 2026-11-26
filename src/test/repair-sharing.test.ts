@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { repairTotal, smsLink, shareReceipt } from "@/lib/repair-sharing";
+import { repairTotal, repairMessage, smsLink, shareReceipt } from "@/lib/repair-sharing";
 import { Repair } from "@/types/repair";
 
 describe("compartir registros", () => {
@@ -39,5 +39,12 @@ describe("compartir registros", () => {
     expect(smsLink("", "Mensaje", "iPhone")).toBeNull();
     expect(smsLink("123", "Mensaje", "Android")).toBeNull();
     expect(smsLink("7875550100?body=otro", "Mensaje", "Android")).toBeNull();
+  });
+  it("omite el nombre del negocio en el mensaje cuando la cuenta nueva aún no lo configura", () => {
+    const msg = repairMessage(
+      { id: "#001", cliente: "Ana", marca: "Sony", consola: "PS5", estado: "PENDIENTE" } as Repair,
+      "https://example.com/track/abc",
+    );
+    expect(msg.startsWith("#001\n")).toBe(true);
   });
 });

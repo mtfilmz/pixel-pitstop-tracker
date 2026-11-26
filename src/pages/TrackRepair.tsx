@@ -122,7 +122,7 @@ const TrackRepair = () => {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background p-6 text-center">
         <h1 className="text-2xl font-bold text-foreground mb-2">Reparación no encontrada</h1>
-        <p className="text-muted-foreground">No pudimos localizar esta orden. Revisa el enlace o llama a la tienda al 787-500-1324.</p>
+        <p className="text-muted-foreground">No pudimos localizar esta orden. Revisa el enlace o comunícate con la tienda.</p>
       </div>
     );
   }
@@ -131,19 +131,27 @@ const TrackRepair = () => {
   const total = (repair.costoReparacion || 0) + (repair.costoComponente || 0) - (repair.costoDiagnostico || 0);
   const hasCosts = repair.costoDiagnostico != null || repair.costoReparacion != null || repair.costoComponente != null;
   const negocio = {
-    nombre: repair.negocio?.nombre || "Super Mobile Tech Repair",
-    telefono: repair.negocio?.telefono || "",
-    web: repair.negocio?.web || "",
+    nombre: repair.negocio?.nombre?.trim() || "",
+    telefono: repair.negocio?.telefono?.trim() || "",
+    web: repair.negocio?.web?.trim() || "",
   };
 
   return (
     <div className="min-h-screen bg-background pb-12">
       {/* Header */}
       <header className="bg-primary px-6 py-6 text-center">
-        <h1 className="text-2xl md:text-3xl font-black text-primary-foreground tracking-wider">
-          {negocio.nombre}
-        </h1>
-        <p className="text-primary-foreground/80 text-sm mt-1">Seguimiento de Reparación</p>
+        {negocio.nombre ? (
+          <>
+            <h1 className="text-2xl md:text-3xl font-black text-primary-foreground tracking-wider">
+              {negocio.nombre}
+            </h1>
+            <p className="text-primary-foreground/80 text-sm mt-1">Seguimiento de Reparación</p>
+          </>
+        ) : (
+          <h1 className="text-2xl md:text-3xl font-black text-primary-foreground tracking-wider">
+            Seguimiento de Reparación
+          </h1>
+        )}
       </header>
 
       <main className="max-w-2xl mx-auto px-4 py-6 space-y-5">
@@ -308,15 +316,19 @@ const TrackRepair = () => {
         )}
 
         {/* Footer */}
-        <footer className="text-center text-xs text-muted-foreground pt-4">
-          {negocio.telefono && (
-            <a href={"tel:" + negocio.telefono.replace(/[^\d+]/g, "")} className="inline-flex items-center gap-1.5 text-primary font-medium">
-              <Phone className="w-3.5 h-3.5" />
-              {negocio.telefono}
-            </a>
-          )}
-          <div className="mt-1">{[negocio.nombre, negocio.web].filter(Boolean).join(" · ")}</div>
-        </footer>
+        {(negocio.telefono || negocio.nombre || negocio.web) && (
+          <footer className="text-center text-xs text-muted-foreground pt-4">
+            {negocio.telefono && (
+              <a href={"tel:" + negocio.telefono.replace(/[^\d+]/g, "")} className="inline-flex items-center gap-1.5 text-primary font-medium">
+                <Phone className="w-3.5 h-3.5" />
+                {negocio.telefono}
+              </a>
+            )}
+            {(negocio.nombre || negocio.web) && (
+              <div className="mt-1">{[negocio.nombre, negocio.web].filter(Boolean).join(" · ")}</div>
+            )}
+          </footer>
+        )}
       </main>
 
       {/* Fullscreen viewer with zoom */}

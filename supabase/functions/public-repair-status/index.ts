@@ -33,9 +33,9 @@ Deno.serve(async (req) => {
     const { data: ajustes } = await db.from("app_settings").select("config").eq("user_id", data.user_id).maybeSingle();
     const n = ((ajustes?.config as any)?.negocio ?? {}) as Record<string, string>;
     const negocio = {
-      nombre: n.nombre || "Super Mobile Tech Repair",
-      telefono: n.telefono || "787-500-1324",
-      web: n.web || "reparaciondecelularespr.com",
+      nombre: n.nombre || "",
+      telefono: n.telefono || "",
+      web: n.web || "",
     };
 
     if (!code) {

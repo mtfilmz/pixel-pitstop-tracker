@@ -18,7 +18,8 @@ export function repairTotal(repair: Repair): number {
 }
 
 export function repairMessage(repair: Repair, url: string): string {
-  return `${getNegocio().nombre} — ${repair.id}\nCliente: ${repair.cliente}\nEquipo: ${repair.marca} — ${repair.consola}\nEstado: ${repair.estado}\nTotal presupuestado: $${repairTotal(repair).toFixed(2)}\nSeguimiento: ${url}`;
+  const header = [getNegocio().nombre.trim(), repair.id].filter(Boolean).join(" — ");
+  return `${header}\nCliente: ${repair.cliente}\nEquipo: ${repair.marca} — ${repair.consola}\nEstado: ${repair.estado}\nTotal presupuestado: $${repairTotal(repair).toFixed(2)}\nSeguimiento: ${url}`;
 }
 
 export function smsLink(phone: string, message: string, userAgent: string): string | null {
