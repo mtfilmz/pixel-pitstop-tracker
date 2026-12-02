@@ -36,14 +36,19 @@ const UserRolesPanel = () => {
   const [confirmarId, setConfirmarId] = useState<string | null>(null);
 
   const fetchRoles = async () => {
-    const { data, error } = await supabase.from("user_roles").select("*");
+    if (!user?.id) {
+      setRoles([]);
+      setLoading(false);
+      return;
+    }
+    const { data, error } = await supabase.from("user_roles").select("*").eq("user_id", user.id);
     if (!error && data) setRoles(data as UserRole[]);
     setLoading(false);
   };
 
   useEffect(() => {
     fetchRoles();
-  }, []);
+  }, [user?.id]);
 
   const idEscrito = newUserId.trim();
   const idValido = UUID.test(idEscrito);

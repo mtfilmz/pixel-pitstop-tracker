@@ -23,6 +23,8 @@ import {
   Package,
   Wrench,
   History,
+  User,
+  LogOut,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
@@ -30,7 +32,6 @@ import { toast } from "@/hooks/use-toast";
 import { Button } from "@/components/ui/button";
 import { Repair } from "@/types/repair";
 import { useRole } from "@/hooks/use-role";
-import UserRolesPanel from "@/components/UserRolesPanel";
 import GoogleDriveConnectButton from "@/components/GoogleDriveConnectButton";
 import FinanceAccountConnection from "@/components/FinanceAccountConnection";
 import TechRepairClientConnection from "@/components/TechRepairClientConnection";
@@ -440,7 +441,7 @@ interface ConfigPanelProps {
 }
 
 const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigPanelProps) => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const [config, setConfig] = useState<AppConfig>(getConfig);
   const [section, setSection] = useState<"general" | "conexiones">("general");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
@@ -692,10 +693,26 @@ const ConfigPanel = ({ repairs = [], onDeleteRepairs, onOpenActividad }: ConfigP
             {/* Force Update Section */}
             <ForceUpdateSection />
 
-            {/* Roles section - only for admins */}
-            {isAdmin && (
-              <div className="pt-2">
-                <UserRolesPanel />
+            {/* Sección simple Mi Cuenta */}
+            {user && (
+              <div className="border border-border rounded-xl overflow-hidden">
+                <div className="w-full flex items-center gap-2 px-4 py-3 bg-muted/30">
+                  <User className="w-4 h-4 text-primary" />
+                  <span className="font-bold text-sm text-foreground flex-1">Mi cuenta</span>
+                </div>
+                <div className="p-4 space-y-3">
+                  <div className="bg-muted/40 rounded-lg px-3 py-2">
+                    <p className="text-xs text-muted-foreground">Sesión activa</p>
+                    <p className="text-sm font-semibold text-foreground break-all">{user.email}</p>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Tus reparaciones y configuración están vinculadas a esta cuenta. Para usar Gaming Fix en otro dispositivo, inicia sesión con el mismo correo.
+                  </p>
+                  <Button variant="outline" size="sm" className="w-full gap-2" onClick={signOut}>
+                    <LogOut className="w-4 h-4" />
+                    Cerrar sesión
+                  </Button>
+                </div>
               </div>
             )}
           </div>
